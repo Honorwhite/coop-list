@@ -6,7 +6,7 @@
   const EDGE_IGDB_URL = `${SUPABASE_URL}/functions/v1/coop-igdb-proxy`;
 
   const IGDB_FIELDS =
-    "name,game_type,cover.image_id,artworks.image_id,screenshots.image_id," +
+    "name,game_type,platforms,total_rating_count,hypes,cover.image_id,artworks.image_id,screenshots.image_id," +
     "summary,genres.name,total_rating,aggregated_rating,rating," +
     "first_release_date,websites.url," +
     "multiplayer_modes.onlinecoop,multiplayer_modes.onlinecoopmax," +
@@ -126,6 +126,28 @@
     }
     populateGenres();
     render();
+    warmCoverCache();
+  }
+
+  // Gently preloads remaining cover images into browser cache so fast scrolling has zero black flashes
+  let warmerStarted = false;
+  function warmCoverCache() {
+    if (warmerStarted) return;
+    warmerStarted = true;
+    const urls = state.games.map((g) => g.cover_url).filter(Boolean);
+    let idx = 0;
+    const concurrency = 6;
+    function next() {
+      if (idx >= urls.length) return;
+      const url = urls[idx++];
+      const img = new Image();
+      img.decoding = "async";
+      img.onload = img.onerror = () => setTimeout(next, 15);
+      img.src = url;
+    }
+    setTimeout(() => {
+      for (let i = 0; i < concurrency; i++) next();
+    }, 350);
   }
 
   async function loadLastSync() {
@@ -208,20 +230,30 @@
     const score = (c) => {
       const nNorm = (c.name || "").toLowerCase().replace(/[^a-z0-9]/g, "");
       let s = 0;
-      if (nNorm === tNorm) s += 120;
-      else if (nNorm === tClean) s += 105;
-      else if (nNorm.startsWith(tClean) && nNorm.length <= tClean.length + 6) s += 60;
-      else if (nNorm.includes(tClean) || tClean.includes(nNorm)) s += 25;
-      else s -= 30;
+      if (nNorm === tNorm) s += 250;
+      else if (nNorm === tClean) s += 220;
+      else if (nNorm.startsWith(tClean) && nNorm.length <= tClean.length + 5) s += 90;
+      else if (nNorm.includes(tClean) || tClean.includes(nNorm)) {
+        const diff = Math.abs(nNorm.length - tClean.length);
+        s += Math.max(-40, 30 - diff * 3);
+      } else s -= 80;
+      if ((c.platforms || []).includes(6)) s += 35;
+      if ((c.websites || []).some((w) => (w.url || "").includes("store.steampowered.com/app/"))) s += 45;
+      if ((c.multiplayer_modes || []).some((m) => m.onlinecoop)) s += 30;
       if (c.cover?.image_id) s += 25;
-      if (c.total_rating || c.rating) s += 12;
-      if ((c.websites || []).some((w) => (w.url || "").includes("store.steampowered.com/app/"))) s += 18;
-      if (c.game_type === 0) s += 15;
-      else if ([1, 2, 5, 6, 7].includes(c.game_type)) s -= 20;
+      const pop = (c.total_rating_count || 0) + (c.hypes || 0);
+      if (pop > 0) s += Math.min(40, Math.floor(Math.sqrt(pop)) * 4);
+      if (c.first_release_date) {
+        const yr = new Date(c.first_release_date * 1000).getUTCFullYear();
+        if (yr >= 2020) s += 18;
+        else if (yr >= 2014) s += 10;
+      }
+      if (c.game_type === 0) s += 20;
+      else if ([1, 2, 5, 6, 7].includes(c.game_type)) s -= 30;
       return s;
     };
     const sorted = [...candidates].sort((a, b) => score(b) - score(a));
-    return score(sorted[0]) > 0 ? sorted[0] : null;
+    return score(sorted[0]) >= 80 ? sorted[0] : null;
   }
 
   function extractIgdbFields(title, obj) {
@@ -264,8 +296,13 @@
 
   async function enrichSingleTitle(title) {
     const q = cleanSearchTitle(title).replace(/"/g, '\\"');
-    const cands = await igdbQuery("games", `search "${q}"; fields ${IGDB_FIELDS}; limit 5;`);
-    const best = pickBestIgdbMatch(title, cands);
+    // 1) Exact case-insensitive match first (prevents short names like "PEAK" matching random titles)
+    const exact = await igdbQuery("games", `where name ~ "${q}"; fields ${IGDB_FIELDS}; limit 10;`);
+    let best = pickBestIgdbMatch(title, exact);
+    if (!best) {
+      const cands = await igdbQuery("games", `search "${q}"; fields ${IGDB_FIELDS}; limit 10;`);
+      best = pickBestIgdbMatch(title, cands);
+    }
     return extractIgdbFields(title, best);
   }
 
@@ -376,22 +413,24 @@
     if (state.view === "list") {
       wrap.className = "games-list";
       const frag = document.createDocumentFragment();
-      for (const g of filtered) frag.appendChild(createListRow(g));
+      filtered.forEach((g, i) => frag.appendChild(createListRow(g, i)));
       wrap.appendChild(frag);
     } else {
       wrap.className = "games-grid";
       const frag = document.createDocumentFragment();
-      for (const g of filtered) frag.appendChild(createGameCard(g));
+      filtered.forEach((g, i) => frag.appendChild(createGameCard(g, i)));
       wrap.appendChild(frag);
     }
   }
 
-  function createGameCard(g) {
+  function createGameCard(g, index = 99) {
     const card = document.createElement("article");
     card.className = "game-card";
 
+    const eager = index < 24;
+    const prio = index < 8 ? ' fetchpriority="high"' : "";
     const coverHtml = g.cover_url
-      ? `<img class="card-cover" src="${g.cover_url}" alt="${escapeHtml(g.title)}" loading="lazy">`
+      ? `<img class="card-cover" src="${g.cover_url}" alt="${escapeHtml(g.title)}" loading="${eager ? "eager" : "lazy"}" decoding="async"${prio}>`
       : `<div class="card-fallback" style="--hue:${titleHue(g.title)}">
            <div class="card-fallback-title">${escapeHtml(g.title)}</div>
            <div class="card-fallback-sub">Co-op Oyun</div>
@@ -445,6 +484,16 @@
         </div>
       </div>
     `;
+
+    const imgEl = card.querySelector(".card-cover");
+    if (imgEl) {
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        imgEl.classList.add("loaded");
+      } else {
+        imgEl.addEventListener("load", () => imgEl.classList.add("loaded"), { once: true });
+        imgEl.addEventListener("error", () => imgEl.classList.add("loaded"), { once: true });
+      }
+    }
 
     card.querySelector(".card-cover-wrap").addEventListener("click", (e) => {
       if (e.target.closest("button")) return;

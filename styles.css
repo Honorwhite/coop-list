@@ -423,6 +423,7 @@ a {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  contain: layout style paint;
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.05);
   transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
   position: relative;
@@ -437,7 +438,7 @@ a {
 .card-cover-wrap {
   position: relative;
   aspect-ratio: 3 / 4;
-  background: linear-gradient(145deg, #1b2232, #10141d);
+  background: linear-gradient(145deg, #1b2232, #121722);
   overflow: hidden;
   cursor: pointer;
 }
@@ -447,7 +448,12 @@ a {
   height: 100%;
   object-fit: cover;
   display: block;
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+  opacity: 0;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.card-cover.loaded {
+  opacity: 1;
 }
 
 .game-card:hover .card-cover {
@@ -499,12 +505,11 @@ a {
   font-weight: 700;
   padding: 3px 7px;
   border-radius: 6px;
-  backdrop-filter: blur(8px);
   line-height: 1.2;
 }
 
 .badge-rating {
-  background: rgba(12, 14, 19, 0.78);
+  background: rgba(12, 14, 19, 0.86);
   color: #fbbf24;
   border: 1px solid rgba(251, 191, 36, 0.35);
 }
@@ -528,8 +533,7 @@ a {
   height: 38px;
   border-radius: 11px;
   border: 1px solid rgba(255, 255, 255, 0.18);
-  background: rgba(12, 14, 19, 0.72);
-  backdrop-filter: blur(12px);
+  background: rgba(12, 14, 19, 0.84);
   color: #f3f4f6;
   display: grid;
   place-items: center;
