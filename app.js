@@ -24,6 +24,10 @@
     activeDetailId: null,
     parsedSyncEntries: [],
     lastRemovedId: null,
+    stageItems: [],
+    stageIndex: 0,
+    lightboxShots: [],
+    lightboxIndex: 0,
   };
 
   // DOM helpers
@@ -521,23 +525,20 @@
     return row;
   }
 
-  // Detail Modal
+  // Detail Modal (Steam-style unified media stage)
   function openDetailModal(id) {
     const g = state.games.find((x) => x.id === id);
     if (!g) return;
     state.activeDetailId = id;
 
-    const bg = $("detailBackdrop");
-    if (g.backdrop_url || g.cover_url) {
-      bg.src = g.backdrop_url || g.cover_url;
-      bg.hidden = false;
-    } else {
-      bg.hidden = true;
-    }
-
     const poster = $("detailPoster");
-    poster.src = g.cover_url || "";
-    poster.style.display = g.cover_url ? "block" : "none";
+    const posterCard = poster.closest(".detail-poster-card");
+    if (g.cover_url) {
+      poster.src = g.cover_url;
+      posterCard.hidden = false;
+    } else {
+      posterCard.hidden = true;
+    }
 
     $("detailTitle").textContent = g.title;
     const stats = [];
@@ -555,7 +556,7 @@
     const isPlayed = g.status === "played";
     playedBtn.classList.toggle("is-played", isPlayed);
     playedBtn.textContent = isPlayed ? "✓ Oynandı" : "✓ Oynandı İşaretle";
-    $("detailFavBtn").textContent = g.is_favorite ? "★ Favorilerde" : "☆ Favoriye Ekle";
+    $("detailFavBtn").textContent = g.is_favorite ? "★ Favorilerde" : "☆ Favori";
     $("detailSteamLink").href = g.steam_url || steamSearchUrl(g.title);
 
     const ripBtn = $("detailSteamripLink");
@@ -567,9 +568,199 @@
     }
 
     const discardBtn = $("detailDiscardBtn");
-    discardBtn.textContent = g.is_removed ? "↺ Listeye Geri Getir" : "🗑 Discarded'a Taşı";
+    discardBtn.textContent = g.is_removed ? "↺ Geri Getir" : "🗑 Discarded";
 
     $("detailModal").hidden = false;
+    loadDetailMedia(g);
+  }
+
+  async function loadDetailMedia(g, forceRefresh = false) {
+    const loadingEl = $("detailMediaLoading");
+    const stageEl = $("detailStage");
+    const stripEl = $("detailThumbStrip");
+
+    // Show immediate placeholder backdrop while loading
+    const fallbackImg = g.backdrop_url || g.cover_url;
+    stageEl.innerHTML = fallbackImg
+      ? `<img src="${escapeHtml(fallbackImg)}" alt="${escapeHtml(g.title)}">`
+      : `<div style="color:var(--text-dim);font-size:13px">Medya bulunamadı</div>`;
+    stripEl.hidden = true;
+    $("stagePrev").hidden = true;
+    $("stageNext").hidden = true;
+    $("stageZoom").hidden = true;
+
+    const cachedShots = Array.isArray(g.screenshots) ? g.screenshots : [];
+    const cachedVids = Array.isArray(g.videos) ? g.videos : [];
+
+    if (!forceRefresh && (cachedShots.length > 0 || cachedVids.length > 0)) {
+      renderDetailStage(g, cachedShots, cachedVids);
+      return;
+    }
+
+    loadingEl.hidden = false;
+    try {
+      const mediaFields = "name,screenshots.image_id,artworks.image_id,videos.video_id,videos.name";
+      let obj = null;
+      if (g.igdb_id) {
+        const res = await igdbQuery("games", `where id = ${g.igdb_id}; fields ${mediaFields}; limit 1;`);
+        obj = Array.isArray(res) ? res[0] : null;
+      } else {
+        const q = cleanSearchTitle(g.title).replace(/"/g, '\\"');
+        const res = await igdbQuery("games", `search "${q}"; fields ${mediaFields}; limit 5;`);
+        obj = pickBestIgdbMatch(g.title, res);
+      }
+
+      if (state.activeDetailId !== g.id) return;
+
+      const shots = [];
+      const seenShot = new Set();
+      for (const s of [...(obj?.screenshots || []), ...(obj?.artworks || [])]) {
+        if (!s?.image_id || seenShot.has(s.image_id)) continue;
+        seenShot.add(s.image_id);
+        shots.push({
+          thumb: `https://images.igdb.com/igdb/image/upload/t_screenshot_med/${s.image_id}.jpg`,
+          full: `https://images.igdb.com/igdb/image/upload/t_1080p/${s.image_id}.jpg`,
+        });
+      }
+
+      const vids = [];
+      const seenVid = new Set();
+      for (const v of obj?.videos || []) {
+        if (!v?.video_id || seenVid.has(v.video_id)) continue;
+        seenVid.add(v.video_id);
+        vids.push({
+          video_id: v.video_id,
+          name: v.name || "Fragman",
+        });
+      }
+
+      renderDetailStage(g, shots, vids);
+
+      if (shots.length || vids.length) {
+        const idx = state.games.findIndex((x) => x.id === g.id);
+        if (idx !== -1) {
+          state.games[idx].screenshots = shots;
+          state.games[idx].videos = vids;
+        }
+        sbFetch(`coop_games?id=eq.${g.id}`, {
+          method: "PATCH",
+          headers: { Prefer: "return=minimal" },
+          body: JSON.stringify({ screenshots: shots, videos: vids }),
+        }).catch(() => {});
+      }
+    } catch (err) {
+      console.warn("Media fetch failed:", err);
+    } finally {
+      if (state.activeDetailId === g.id) {
+        loadingEl.hidden = true;
+      }
+    }
+  }
+
+  function renderDetailStage(g, shots, vids) {
+    const items = [
+      ...vids.map((v) => ({
+        type: "video",
+        video_id: v.video_id,
+        name: v.name,
+        thumb: `https://img.youtube.com/vi/${v.video_id}/hqdefault.jpg`,
+      })),
+      ...shots.map((s) => ({
+        type: "image",
+        thumb: s.thumb,
+        full: s.full,
+      })),
+    ];
+
+    state.stageItems = items;
+    state.stageIndex = 0;
+
+    const strip = $("detailThumbStrip");
+    strip.innerHTML = "";
+
+    if (!items.length) {
+      strip.hidden = true;
+      $("stagePrev").hidden = true;
+      $("stageNext").hidden = true;
+      $("stageZoom").hidden = true;
+      return;
+    }
+
+    strip.hidden = items.length <= 1;
+    $("stagePrev").hidden = items.length <= 1;
+    $("stageNext").hidden = items.length <= 1;
+
+    items.forEach((item, idx) => {
+      const card = document.createElement("div");
+      card.className = "media-thumb-card";
+      card.innerHTML = `
+        <img src="${escapeHtml(item.thumb)}" alt="" loading="lazy">
+        ${item.type === "video" ? `<span class="thumb-vid-badge">▶ Video</span>` : ""}
+      `;
+      card.addEventListener("click", () => selectStageItem(idx, false));
+      strip.appendChild(card);
+    });
+
+    selectStageItem(0, false);
+  }
+
+  function selectStageItem(index, autoplayVideo = false) {
+    const items = state.stageItems;
+    if (!items.length) return;
+    const i = ((index % items.length) + items.length) % items.length;
+    state.stageIndex = i;
+    const item = items[i];
+    const stageEl = $("detailStage");
+
+    const thumbs = $("detailThumbStrip").querySelectorAll(".media-thumb-card");
+    thumbs.forEach((el, idx) => {
+      el.classList.toggle("active", idx === i);
+      if (idx === i) el.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+    });
+
+    if (item.type === "video") {
+      $("stageZoom").hidden = true;
+      if (autoplayVideo) {
+        stageEl.innerHTML = `<iframe src="https://www.youtube.com/embed/${encodeURIComponent(item.video_id)}?autoplay=1&rel=0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+      } else {
+        stageEl.innerHTML = `
+          <div class="stage-video-poster">
+            <img src="https://img.youtube.com/vi/${escapeHtml(item.video_id)}/hqdefault.jpg" alt="${escapeHtml(item.name)}">
+            <div class="stage-play-btn">▶</div>
+            <div class="stage-video-caption">🎬 ${escapeHtml(item.name)}</div>
+          </div>
+        `;
+        stageEl.querySelector(".stage-video-poster").addEventListener("click", () => selectStageItem(i, true));
+      }
+    } else {
+      $("stageZoom").hidden = false;
+      stageEl.innerHTML = `<img src="${escapeHtml(item.full)}" alt="Ekran görüntüsü">`;
+      stageEl.querySelector("img").addEventListener("click", () => openLightboxFromStage(item.full));
+    }
+  }
+
+  function openLightboxFromStage(fullUrl) {
+    const imgItems = state.stageItems.filter((x) => x.type === "image");
+    const idx = Math.max(0, imgItems.findIndex((x) => x.full === fullUrl));
+    openLightbox(imgItems, idx);
+  }
+
+  function openLightbox(shots, index) {
+    state.lightboxShots = shots;
+    state.lightboxIndex = index;
+    updateLightbox();
+    $("lightboxModal").hidden = false;
+  }
+
+  function updateLightbox() {
+    const shots = state.lightboxShots;
+    if (!shots.length) return;
+    const i = ((state.lightboxIndex % shots.length) + shots.length) % shots.length;
+    state.lightboxIndex = i;
+    $("lbImg").src = shots[i].full;
+    $("lbCounter").textContent = `${i + 1} / ${shots.length}`;
+    $("lbPrev").hidden = shots.length <= 1;
+    $("lbNext").hidden = shots.length <= 1;
   }
 
   // SteamRIP Parser (accepts Bookmarklet JSON OR raw SteamRIP HTML)
@@ -914,9 +1105,31 @@
     });
 
     // Detail modal events
-    $("detailClose").addEventListener("click", () => ($("detailModal").hidden = true));
+    const closeDetail = () => {
+      $("detailModal").hidden = true;
+      $("detailStage").innerHTML = "";
+    };
+    $("detailClose").addEventListener("click", closeDetail);
     $("detailModal").addEventListener("click", (e) => {
-      if (e.target === $("detailModal")) $("detailModal").hidden = true;
+      if (e.target === $("detailModal")) closeDetail();
+    });
+    $("stagePrev").addEventListener("click", () => selectStageItem(state.stageIndex - 1, false));
+    $("stageNext").addEventListener("click", () => selectStageItem(state.stageIndex + 1, false));
+    $("stageZoom").addEventListener("click", () => {
+      const cur = state.stageItems[state.stageIndex];
+      if (cur && cur.type === "image") openLightboxFromStage(cur.full);
+    });
+    $("lbClose").addEventListener("click", () => ($("lightboxModal").hidden = true));
+    $("lightboxModal").addEventListener("click", (e) => {
+      if (e.target === $("lightboxModal")) $("lightboxModal").hidden = true;
+    });
+    $("lbPrev").addEventListener("click", () => {
+      state.lightboxIndex--;
+      updateLightbox();
+    });
+    $("lbNext").addEventListener("click", () => {
+      state.lightboxIndex++;
+      updateLightbox();
     });
     $("detailPlayedBtn").addEventListener("click", () => {
       const g = state.games.find((x) => x.id === state.activeDetailId);
@@ -957,6 +1170,7 @@
           await patchGame(g.id, meta);
           populateGenres();
           openDetailModal(g.id);
+          loadDetailMedia(state.games.find((x) => x.id === g.id), true);
           showToast("IGDB bilgileri güncellendi!");
         } else {
           showToast("IGDB'de eşleşme bulunamadı.");
@@ -1094,10 +1308,17 @@
       downloadFile("coop-oyunlar.json", JSON.stringify(active, null, 2), "application/json");
     });
 
-    // Escape closes modals
+    // Escape & Lightbox keyboard navigation
     document.addEventListener("keydown", (e) => {
+      if (!$("lightboxModal").hidden) {
+        if (e.key === "Escape") $("lightboxModal").hidden = true;
+        else if (e.key === "ArrowLeft") { state.lightboxIndex--; updateLightbox(); }
+        else if (e.key === "ArrowRight") { state.lightboxIndex++; updateLightbox(); }
+        return;
+      }
       if (e.key === "Escape") {
         $("detailModal").hidden = true;
+        $("detailStage").innerHTML = "";
         $("syncModal").hidden = true;
         $("addModal").hidden = true;
         $("exportModal").hidden = true;

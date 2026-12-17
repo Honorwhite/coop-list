@@ -101,33 +101,64 @@
 
   <!-- Game Detail Modal -->
   <div id="detailModal" class="modal-backdrop" hidden>
-    <div class="modal-box">
-      <div class="detail-hero">
-        <img id="detailBackdrop" alt="" hidden>
-        <div class="detail-hero-grad"></div>
-        <button id="detailClose" class="btn detail-close">✕ Kapat</button>
-      </div>
-      <div class="detail-top">
-        <img id="detailPoster" class="detail-poster" alt="">
-        <div class="detail-meta">
+    <div class="modal-box detail-modal-box">
+      <div class="detail-bar">
+        <div class="detail-bar-title">
           <h2 id="detailTitle"></h2>
           <div id="detailStats" class="detail-stats"></div>
-          <div id="detailGenres" class="card-genres" style="margin-top:8px"></div>
         </div>
+        <button id="detailClose" class="icon-pill detail-close-btn" title="Kapat (Esc)">✕</button>
       </div>
-      <div class="modal-body">
-        <p id="detailSummary" style="margin:0;font-size:13.5px;line-height:1.6;color:var(--text-muted)"></p>
 
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
-          <button id="detailPlayedBtn" class="btn">✓ Oynandı</button>
-          <button id="detailFavBtn" class="btn">★ Favori</button>
-          <a id="detailSteamLink" class="btn" target="_blank" rel="noopener">Steam Mağazası ↗</a>
-          <a id="detailSteamripLink" class="btn" target="_blank" rel="noopener" hidden>SteamRIP Sayfası ↗</a>
-          <button id="detailRefreshIgdb" class="btn btn-ghost" title="IGDB'den kapak ve bilgileri yenile">↻ IGDB Yenile</button>
-          <button id="detailDiscardBtn" class="btn btn-danger-ghost" title="Ana listeden çıkarıp Discarded listesine taşı">🗑 Discarded'a Taşı</button>
+      <div class="detail-layout">
+        <!-- Left: Steam-style Interactive Media Stage + Summary -->
+        <div class="detail-main-col">
+          <div id="detailStageWrap" class="detail-stage-wrap">
+            <div id="detailStage" class="detail-stage"></div>
+            <button id="stagePrev" class="icon-pill stage-nav stage-prev" title="Önceki" hidden>‹</button>
+            <button id="stageNext" class="icon-pill stage-nav stage-next" title="Sonraki" hidden>›</button>
+            <button id="stageZoom" class="icon-pill stage-zoom" title="Tam ekran büyüt" hidden>⤢</button>
+            <div id="detailMediaLoading" class="stage-loading" hidden>IGDB medya yükleniyor...</div>
+          </div>
+
+          <div id="detailThumbStrip" class="media-strip" hidden></div>
+
+          <div class="detail-about">
+            <h3>Oyun Hakkında</h3>
+            <p id="detailSummary"></p>
+          </div>
         </div>
+
+        <!-- Right: Poster, Genres & Big Action Buttons -->
+        <aside class="detail-side-col">
+          <div class="detail-poster-card">
+            <img id="detailPoster" class="detail-poster-full" alt="">
+          </div>
+
+          <div id="detailGenres" class="card-genres"></div>
+
+          <div class="detail-actions-stack">
+            <button id="detailPlayedBtn" class="btn detail-btn-lg">✓ Oynandı</button>
+            <div class="detail-actions-row">
+              <button id="detailFavBtn" class="btn detail-btn-md">★ Favori</button>
+              <button id="detailDiscardBtn" class="btn btn-danger-ghost detail-btn-md">🗑 Discarded</button>
+            </div>
+            <a id="detailSteamLink" class="btn btn-primary detail-btn-lg" target="_blank" rel="noopener">Steam Mağazasında Aç ↗</a>
+            <a id="detailSteamripLink" class="btn detail-btn-lg detail-btn-rip" target="_blank" rel="noopener" hidden>SteamRIP Sayfasını Aç ↗</a>
+            <button id="detailRefreshIgdb" class="btn btn-ghost detail-btn-sm">↻ IGDB Medya & Bilgileri Yenile</button>
+          </div>
+        </aside>
       </div>
     </div>
+  </div>
+
+  <!-- Fullscreen Lightbox -->
+  <div id="lightboxModal" class="lightbox-backdrop" hidden>
+    <button id="lbClose" class="icon-pill lb-close" title="Kapat">✕</button>
+    <button id="lbPrev" class="icon-pill lb-nav lb-prev" title="Önceki">‹</button>
+    <img id="lbImg" class="lb-img" alt="">
+    <button id="lbNext" class="icon-pill lb-nav lb-next" title="Sonraki">›</button>
+    <div id="lbCounter" class="lb-counter"></div>
   </div>
 
   <!-- SteamRIP 1-Click Sync Modal -->
