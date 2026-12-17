@@ -1,368 +1,224 @@
 <!doctype html>
 <html lang="tr">
-
 <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Co-op Oyunlar Listesi</title>
-    <style>
-        :root {
-            --paper: #f4efe4;
-            --ink: #1d1a16;
-            --muted: #7a6f60;
-            --acc: #d6431b;
-            --line: #d9cfbd;
-            --card: #fbf8f1
-        }
-
-        * {
-            box-sizing: border-box
-        }
-
-        body {
-            margin: 0;
-            background: var(--paper);
-            color: var(--ink);
-            font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
-            padding: 48px 20px 80px
-        }
-
-        .wrap {
-            max-width: 900px;
-            margin: 0 auto
-        }
-
-        header {
-            border-bottom: 3px solid var(--ink);
-            padding-bottom: 18px;
-            margin-bottom: 22px;
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-end;
-            gap: 20px;
-            flex-wrap: wrap
-        }
-
-        h1 {
-            font-size: clamp(38px, 7vw, 68px);
-            line-height: .9;
-            margin: 0;
-            letter-spacing: -.02em
-        }
-
-        h1 em {
-            color: var(--acc);
-            font-style: italic
-        }
-
-        .sub {
-            font-family: "Avenir Next", "Gill Sans", sans-serif;
-            font-size: 13px;
-            color: var(--muted);
-            margin-top: 10px;
-            max-width: 420px;
-            line-height: 1.5
-        }
-
-        .tools {
-            display: flex;
-            gap: 10px;
-            flex-wrap: wrap;
-            margin-bottom: 20px;
-            font-family: "Avenir Next", "Gill Sans", sans-serif
-        }
-
-        input {
-            flex: 1;
-            min-width: 200px;
-            padding: 12px 14px;
-            border: 1.5px solid var(--ink);
-            background: var(--card);
-            font: inherit;
-            font-size: 15px;
-            border-radius: 0
-        }
-
-        input:focus {
-            outline: 2px solid var(--acc);
-            outline-offset: 1px
-        }
-
-        button {
-            padding: 12px 16px;
-            border: 1.5px solid var(--ink);
-            background: var(--ink);
-            color: var(--paper);
-            font: inherit;
-            font-size: 14px;
-            cursor: pointer;
-            font-weight: 600
-        }
-
-        button:hover {
-            background: var(--acc);
-            border-color: var(--acc)
-        }
-
-        .count {
-            font-family: "Avenir Next", sans-serif;
-            font-size: 12px;
-            letter-spacing: .12em;
-            text-transform: uppercase;
-            color: var(--muted);
-            margin-bottom: 8px
-        }
-
-        ol {
-            list-style: none;
-            padding: 0;
-            margin: 0;
-            columns: 2;
-            column-gap: 28px
-        }
-
-        li {
-            break-inside: avoid;
-            display: flex;
-            align-items: baseline;
-            gap: 10px;
-            padding: 7px 0;
-            border-bottom: 1px dashed var(--line)
-        }
-
-        .n {
-            font-family: "Avenir Next", sans-serif;
-            font-size: 11px;
-            color: var(--muted);
-            width: 28px;
-            flex: none;
-            text-align: right;
-            font-variant-numeric: tabular-nums
-        }
-
-        li a {
-            color: var(--ink);
-            text-decoration: none;
-            font-size: 16px;
-            flex: 1
-        }
-
-        li a:hover {
-            color: var(--acc)
-        }
-
-        li a::after {
-            content: " ↗";
-            font-size: 12px;
-            color: var(--acc);
-            opacity: 0;
-            transition: .15s
-        }
-
-        li a:hover::after {
-            opacity: 1
-        }
-
-        button.ghost {
-            background: transparent;
-            color: var(--ink)
-        }
-
-        button.ghost:hover:not(:disabled) {
-            background: var(--ink);
-            color: var(--paper);
-            border-color: var(--ink)
-        }
-
-        button:disabled {
-            opacity: .35;
-            cursor: default
-        }
-
-        button.x {
-            flex: none;
-            width: 26px;
-            height: 26px;
-            padding: 0;
-            border: 1.5px solid var(--line);
-            background: transparent;
-            color: var(--muted);
-            font-size: 17px;
-            line-height: 1;
-            border-radius: 50%;
-            font-weight: 400
-        }
-
-        button.x:hover {
-            background: var(--acc);
-            border-color: var(--acc);
-            color: #fff
-        }
-
-        #modal {
-            position: fixed;
-            inset: 0;
-            background: rgba(29, 26, 22, .45);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 20px;
-            z-index: 50
-        }
-
-        #modal[hidden] {
-            display: none
-        }
-
-        .box {
-            background: var(--paper);
-            border: 2px solid var(--ink);
-            width: min(760px, 100%);
-            max-height: 86vh;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            padding: 18px;
-            font-family: "Avenir Next", "Gill Sans", sans-serif
-        }
-
-        .mhead {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            font-size: 17px
-        }
-
-        .mhint {
-            margin: 0;
-            font-size: 13px;
-            color: var(--muted)
-        }
-
-        #mtext {
-            width: 100%;
-            height: 46vh;
-            font: 12px/1.45 Menlo, monospace;
-            border: 1.5px solid var(--ink);
-            background: var(--card);
-            padding: 10px;
-            resize: vertical
-        }
-
-        .mfoot {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            font-size: 13px
-        }
-
-        #mstat {
-            color: var(--acc);
-            font-weight: 600
-        }
-
-        @media(max-width:620px) {
-            ol {
-                columns: 1
-            }
-        }
-
-        @media print {
-            body {
-                padding: 0
-            }
-
-            .tools,
-            button.x {
-                display: none
-            }
-
-            li a::after {
-                content: ""
-            }
-
-            ol {
-                columns: 2
-            }
-
-            @page {
-                margin: 14mm
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Co-op Vault — SteamRIP & IGDB Co-op Oyun Listesi</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-    <div class="wrap">
-        <header>
-            <div>
-                <h1>218 <em>co-op</em><br>oyun</h1>
-                <div class="sub">Her isim Steam mağazasında o oyunun aramasını açar. Liste sayfadaki “+ Co-op” etiketli
-                    girişlerden alındı.</div>
-            </div>
-        </header>
-        <div class="tools">
-            <input id="q" placeholder="Oyun ara…" autocomplete="off">
-            <button id="csv">CSV indir</button>
-            <button id="html">HTML indir</button>
-            <button id="md">Markdown indir</button>
-            <button id="undo" class="ghost">↶ Geri al</button>
-            <button id="reset" class="ghost">Hepsini geri getir</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🎮</div>
+        <div>
+          <h1>Co-op Vault <span id="headerTotal" class="tab-count">...</span></h1>
+          <div class="brand-sub">
+            <span id="dbStatus" class="db-pill"><span class="db-dot"></span>Supabase Bağlanıyor</span>
+            <span id="lastSyncLabel"></span>
+          </div>
         </div>
-        <div class="count" id="c"></div>
-        <ol id="list"></ol>
-    </div>
-    <div id="modal" hidden="">
-        <div class="box">
-            <div class="mhead"><strong id="mname"></strong><button id="mclose" class="ghost">Kapat</button></div>
-            <p class="mhint">İndirme başlamadıysa: metni kopyala, bir metin düzenleyiciye yapıştır ve dosyayı bu isimle
-                kaydet.</p>
-            <textarea id="mtext" readonly="" spellcheck="false"></textarea>
-            <div class="mfoot"><button id="mcopy">Panoya kopyala</button><span id="mstat"></span></div>
-        </div>
-    </div>
-    <script>const G = [["A Game About Chopping Trees", "https://store.steampowered.com/search/?term=A+Game+About+Chopping+Trees"], ["Abiotic Factor", "https://store.steampowered.com/search/?term=Abiotic+Factor"], ["Absolver", "https://store.steampowered.com/search/?term=Absolver"], ["Ale & Tale Tavern", "https://store.steampowered.com/search/?term=Ale+%26+Tale+Tavern"], ["Approximately Up", "https://store.steampowered.com/search/?term=Approximately+Up"], ["ATMOSFAR", "https://store.steampowered.com/search/?term=ATMOSFAR"], ["Backrooms: Code Yellow", "https://store.steampowered.com/search/?term=Backrooms%3A+Code+Yellow"], ["Backrooms: Escape Together", "https://store.steampowered.com/search/?term=Backrooms%3A+Escape+Together"], ["Backrooms: Extractions", "https://store.steampowered.com/search/?term=Backrooms%3A+Extractions"], ["Backseat Drivers", "https://store.steampowered.com/search/?term=Backseat+Drivers"], ["Baladins", "https://store.steampowered.com/search/?term=Baladins"], ["Bang-On Balls: Chronicles", "https://store.steampowered.com/search/?term=Bang-On+Balls%3A+Chronicles"], ["BeamNG.drive", "https://store.steampowered.com/search/?term=BeamNG.drive"], ["Behind The Backrooms", "https://store.steampowered.com/search/?term=Behind+The+Backrooms"], ["Big Walk", "https://store.steampowered.com/search/?term=Big+Walk"], ["BIGFOOT", "https://store.steampowered.com/search/?term=BIGFOOT"], ["Bloons TD 6", "https://store.steampowered.com/search/?term=Bloons+TD+6"], ["BOMBANANA!", "https://store.steampowered.com/search/?term=BOMBANANA%21"], ["Bread & Fred", "https://store.steampowered.com/search/?term=Bread+%26+Fred"], ["Bum: Revenge", "https://store.steampowered.com/search/?term=Bum%3A+Revenge"], ["Burglin' Gnomes", "https://store.steampowered.com/search/?term=Burglin%27+Gnomes"], ["Call to Arms: Panzer Elite", "https://store.steampowered.com/search/?term=Call+to+Arms%3A+Panzer+Elite"], ["Car Flipper", "https://store.steampowered.com/search/?term=Car+Flipper"], ["Car Service Together", "https://store.steampowered.com/search/?term=Car+Service+Together"], ["Caravanners", "https://store.steampowered.com/search/?term=Caravanners"], ["Carry The Glass", "https://store.steampowered.com/search/?term=Carry+The+Glass"], ["Chained Together", "https://store.steampowered.com/search/?term=Chained+Together"], ["Cloudheim", "https://store.steampowered.com/search/?term=Cloudheim"], ["Content Warning", "https://store.steampowered.com/search/?term=Content+Warning"], ["Cooking Simulator 2: Better Together", "https://store.steampowered.com/search/?term=Cooking+Simulator+2%3A+Better+Together"], ["Core Keeper", "https://store.steampowered.com/search/?term=Core+Keeper"], ["Crab Champions", "https://store.steampowered.com/search/?term=Crab+Champions"], ["CRACK", "https://store.steampowered.com/search/?term=CRACK"], ["Crashout Crew", "https://store.steampowered.com/search/?term=Crashout+Crew"], ["Crime Simulator", "https://store.steampowered.com/search/?term=Crime+Simulator"], ["Crimson Moon", "https://store.steampowered.com/search/?term=Crimson+Moon"], ["CRYO", "https://store.steampowered.com/search/?term=CRYO"], ["Cubic Odyssey", "https://store.steampowered.com/search/?term=Cubic+Odyssey"], ["Dead by Daylight", "https://store.steampowered.com/search/?term=Dead+by+Daylight"], ["Dead Island 2 Gold Edition", "https://store.steampowered.com/search/?term=Dead+Island+2+Gold+Edition"], ["Deadly Delivery", "https://store.steampowered.com/search/?term=Deadly+Delivery"], ["Deep Dish Dungeon", "https://store.steampowered.com/search/?term=Deep+Dish+Dungeon"], ["Deep Rock Galactic", "https://store.steampowered.com/search/?term=Deep+Rock+Galactic"], ["Deep Rock Galactic: Rogue Core", "https://store.steampowered.com/search/?term=Deep+Rock+Galactic%3A+Rogue+Core"], ["Demonologist", "https://store.steampowered.com/search/?term=Demonologist"], ["DEVOUR", "https://store.steampowered.com/search/?term=DEVOUR"], ["Dig, Dig, Die", "https://store.steampowered.com/search/?term=Dig%2C+Dig%2C+Die"], ["Dimraeth", "https://store.steampowered.com/search/?term=Dimraeth"], ["Dirty Business", "https://store.steampowered.com/search/?term=Dirty+Business"], ["Drive Beyond Horizons", "https://store.steampowered.com/search/?term=Drive+Beyond+Horizons"], ["Drunkn Bar Fight VR", "https://store.steampowered.com/search/?term=Drunkn+Bar+Fight+VR"], ["Dumb Ways to Build", "https://store.steampowered.com/search/?term=Dumb+Ways+to+Build"], ["DuneCrawl", "https://store.steampowered.com/search/?term=DuneCrawl"], ["Dying Light 2 Stay Human", "https://store.steampowered.com/search/?term=Dying+Light+2+Stay+Human"], ["Dying Light: The Beast Restored Land", "https://store.steampowered.com/search/?term=Dying+Light%3A+The+Beast+Restored+Land"], ["Eco Global Survival Game", "https://store.steampowered.com/search/?term=Eco+Global+Survival+Game"], ["ELDEN RING NIGHTREIGN", "https://store.steampowered.com/search/?term=ELDEN+RING+NIGHTREIGN"], ["Enshrouded", "https://store.steampowered.com/search/?term=Enshrouded"], ["Escape Simulator 2", "https://store.steampowered.com/search/?term=Escape+Simulator+2"], ["Escape the Backrooms", "https://store.steampowered.com/search/?term=Escape+the+Backrooms"], ["Evil West", "https://store.steampowered.com/search/?term=Evil+West"], ["Far Far West", "https://store.steampowered.com/search/?term=Far+Far+West"], ["Farming Simulator 19", "https://store.steampowered.com/search/?term=Farming+Simulator+19"], ["Farming Simulator 22", "https://store.steampowered.com/search/?term=Farming+Simulator+22"], ["Farming Simulator 25", "https://store.steampowered.com/search/?term=Farming+Simulator+25"], ["Fast Food Simulator", "https://store.steampowered.com/search/?term=Fast+Food+Simulator"], ["FBC: Firebreak", "https://store.steampowered.com/search/?term=FBC%3A+Firebreak"], ["Firefighting Simulator: Ignite", "https://store.steampowered.com/search/?term=Firefighting+Simulator%3A+Ignite"], ["FlyKnight", "https://store.steampowered.com/search/?term=FlyKnight"], ["Friday the 13th: The Game", "https://store.steampowered.com/search/?term=Friday+the+13th%3A+The+Game"], ["Friendly Steps", "https://store.steampowered.com/search/?term=Friendly+Steps"], ["Funnel Runners", "https://store.steampowered.com/search/?term=Funnel+Runners"], ["Gamble With Your Friends", "https://store.steampowered.com/search/?term=Gamble+With+Your+Friends"], ["Generation Zero", "https://store.steampowered.com/search/?term=Generation+Zero"], ["GERONIMO", "https://store.steampowered.com/search/?term=GERONIMO"], ["Ghost Janitors", "https://store.steampowered.com/search/?term=Ghost+Janitors"], ["Ghost Watchers", "https://store.steampowered.com/search/?term=Ghost+Watchers"], ["Goblin Company", "https://store.steampowered.com/search/?term=Goblin+Company"], ["GODBREAKERS", "https://store.steampowered.com/search/?term=GODBREAKERS"], ["GONE Fishing", "https://store.steampowered.com/search/?term=GONE+Fishing"], ["GRAIN ROT", "https://store.steampowered.com/search/?term=GRAIN+ROT"], ["Grand Theft Timeline", "https://store.steampowered.com/search/?term=Grand+Theft+Timeline"], ["Grocery Store Simulator", "https://store.steampowered.com/search/?term=Grocery+Store+Simulator"], ["Grounded 2", "https://store.steampowered.com/search/?term=Grounded+2"], ["Grounded", "https://store.steampowered.com/search/?term=Grounded"], ["GTFO", "https://store.steampowered.com/search/?term=GTFO"], ["Gunfire Reborn", "https://store.steampowered.com/search/?term=Gunfire+Reborn"], ["Hammerwatch II", "https://store.steampowered.com/search/?term=Hammerwatch+II"], ["Happy's Humble Burger Cult", "https://store.steampowered.com/search/?term=Happy%27s+Humble+Burger+Cult"], ["HELLDIVERS Dive Harder Edition", "https://store.steampowered.com/search/?term=HELLDIVERS+Dive+Harder+Edition"], ["Heroes of Hammerwatch II", "https://store.steampowered.com/search/?term=Heroes+of+Hammerwatch+II"], ["How They Built the Pyramids", "https://store.steampowered.com/search/?term=How+They+Built+the+Pyramids"], ["How to Fish", "https://store.steampowered.com/search/?term=How+to+Fish"], ["Hydroneer", "https://store.steampowered.com/search/?term=Hydroneer"], ["Incursion Red River", "https://store.steampowered.com/search/?term=Incursion+Red+River"], ["Inside the Backrooms", "https://store.steampowered.com/search/?term=Inside+the+Backrooms"], ["Into the Radius 2", "https://store.steampowered.com/search/?term=Into+the+Radius+2"], ["Invokyr", "https://store.steampowered.com/search/?term=Invokyr"], ["Journey", "https://store.steampowered.com/search/?term=Journey"], ["Kebab Chefs! Restaurant Simulator", "https://store.steampowered.com/search/?term=Kebab+Chefs%21+Restaurant+Simulator"], ["Keep Digging", "https://store.steampowered.com/search/?term=Keep+Digging"], ["LEGO City Undercover", "https://store.steampowered.com/search/?term=LEGO+City+Undercover"], ["Lethal Company", "https://store.steampowered.com/search/?term=Lethal+Company"], ["Lethal League Blaze", "https://store.steampowered.com/search/?term=Lethal+League+Blaze"], ["Liar's Bar", "https://store.steampowered.com/search/?term=Liar%27s+Bar"], ["LockYourDoor", "https://store.steampowered.com/search/?term=LockYourDoor"], ["LORT", "https://store.steampowered.com/search/?term=LORT"], ["Mage Arena", "https://store.steampowered.com/search/?term=Mage+Arena"], ["Mars First Logistics", "https://store.steampowered.com/search/?term=Mars+First+Logistics"], ["Meltdown Crew", "https://store.steampowered.com/search/?term=Meltdown+Crew"], ["MIMESIS", "https://store.steampowered.com/search/?term=MIMESIS"], ["Minecraft Dungeons", "https://store.steampowered.com/search/?term=Minecraft+Dungeons"], ["Minecraft Dungeons II", "https://store.steampowered.com/search/?term=Minecraft+Dungeons+II"], ["MISERY", "https://store.steampowered.com/search/?term=MISERY"], ["Mistfall Hunter", "https://store.steampowered.com/search/?term=Mistfall+Hunter"], ["Monaco 2", "https://store.steampowered.com/search/?term=Monaco+2"], ["MONSTER HUNTER RISE: SUNBREAK", "https://store.steampowered.com/search/?term=MONSTER+HUNTER+RISE%3A+SUNBREAK"], ["Moon Sweepers", "https://store.steampowered.com/search/?term=Moon+Sweepers"], ["Mount & Blade II: Bannerlord", "https://store.steampowered.com/search/?term=Mount+%26+Blade+II%3A+Bannerlord"], ["Murky Divers", "https://store.steampowered.com/search/?term=Murky+Divers"], ["Needle In A Haystack", "https://store.steampowered.com/search/?term=Needle+In+A+Haystack"], ["Nightingale", "https://store.steampowered.com/search/?term=Nightingale"], ["Nioh 3", "https://store.steampowered.com/search/?term=Nioh+3"], ["No Asteroids", "https://store.steampowered.com/search/?term=No+Asteroids"], ["One More Lawn", "https://store.steampowered.com/search/?term=One+More+Lawn"], ["Only Climb: Better Together", "https://store.steampowered.com/search/?term=Only+Climb%3A+Better+Together"], ["Operation: Tango", "https://store.steampowered.com/search/?term=Operation%3A+Tango"], ["OPERATOR", "https://store.steampowered.com/search/?term=OPERATOR"], ["Orcs Must Die! Deathtrap", "https://store.steampowered.com/search/?term=Orcs+Must+Die%21+Deathtrap"], ["Ore Factory Squad", "https://store.steampowered.com/search/?term=Ore+Factory+Squad"], ["Outbound", "https://store.steampowered.com/search/?term=Outbound"], ["Overcooked! 2", "https://store.steampowered.com/search/?term=Overcooked%21+2"], ["PANICORE", "https://store.steampowered.com/search/?term=PANICORE"], ["Party Animals", "https://store.steampowered.com/search/?term=Party+Animals"], ["PAYDAY 3", "https://store.steampowered.com/search/?term=PAYDAY+3"], ["PC Store Together", "https://store.steampowered.com/search/?term=PC+Store+Together"], ["PEAK", "https://store.steampowered.com/search/?term=PEAK"], ["Perfect Heist 2", "https://store.steampowered.com/search/?term=Perfect+Heist+2"], ["Permafrost", "https://store.steampowered.com/search/?term=Permafrost"], ["Phasmophobia", "https://store.steampowered.com/search/?term=Phasmophobia"], ["Pizza House Simulator", "https://store.steampowered.com/search/?term=Pizza+House+Simulator"], ["PlateUp!", "https://store.steampowered.com/search/?term=PlateUp%21"], ["Power Rangers: Battle for the Grid", "https://store.steampowered.com/search/?term=Power+Rangers%3A+Battle+for+the+Grid"], ["Pratfall", "https://store.steampowered.com/search/?term=Pratfall"], ["R.E.P.O.", "https://store.steampowered.com/search/?term=R.E.P.O."], ["Raft", "https://store.steampowered.com/search/?term=Raft"], ["Ready or Not", "https://store.steampowered.com/search/?term=Ready+or+Not"], ["Remnant II", "https://store.steampowered.com/search/?term=Remnant+II"], ["Remnant: From the Ashes", "https://store.steampowered.com/search/?term=Remnant%3A+From+the+Ashes"], ["Restaurats", "https://store.steampowered.com/search/?term=Restaurats"], ["Returnal", "https://store.steampowered.com/search/?term=Returnal"], ["Revenge of the Savage Planet", "https://store.steampowered.com/search/?term=Revenge+of+the+Savage+Planet"], ["Risk of Rain 2", "https://store.steampowered.com/search/?term=Risk+of+Rain+2"], ["Risk of Rain Returns", "https://store.steampowered.com/search/?term=Risk+of+Rain+Returns"], ["Roadside Research", "https://store.steampowered.com/search/?term=Roadside+Research"], ["Romestead", "https://store.steampowered.com/search/?term=Romestead"], ["RuneScape: Dragonwilds", "https://store.steampowered.com/search/?term=RuneScape%3A+Dragonwilds"], ["RV There Yet", "https://store.steampowered.com/search/?term=RV+There+Yet"], ["RWBY: Grimm Eclipse", "https://store.steampowered.com/search/?term=RWBY%3A+Grimm+Eclipse"], ["Safari-TV", "https://store.steampowered.com/search/?term=Safari-TV"], ["Scam With Your Friends", "https://store.steampowered.com/search/?term=Scam+With+Your+Friends"], ["SCP: 5K", "https://store.steampowered.com/search/?term=SCP%3A+5K"], ["Sea of Thieves", "https://store.steampowered.com/search/?term=Sea+of+Thieves"], ["Ship of Fools", "https://store.steampowered.com/search/?term=Ship+of+Fools"], ["SILENT BREATH", "https://store.steampowered.com/search/?term=SILENT+BREATH"], ["Slay the Spire 2", "https://store.steampowered.com/search/?term=Slay+the+Spire+2"], ["Sledding Game", "https://store.steampowered.com/search/?term=Sledding+Game"], ["Software Inc.", "https://store.steampowered.com/search/?term=Software+Inc."], ["Solarpunk", "https://store.steampowered.com/search/?term=Solarpunk"], ["Sons Of The Forest", "https://store.steampowered.com/search/?term=Sons+Of+The+Forest"], ["Spec Ops: The Line", "https://store.steampowered.com/search/?term=Spec+Ops%3A+The+Line"], ["StarRupture", "https://store.steampowered.com/search/?term=StarRupture"], ["Stationeers", "https://store.steampowered.com/search/?term=Stationeers"], ["Stonewards", "https://store.steampowered.com/search/?term=Stonewards"], ["Storebound", "https://store.steampowered.com/search/?term=Storebound"], ["STRANGER OF PARADISE FINAL FANTASY ORIGIN", "https://store.steampowered.com/search/?term=STRANGER+OF+PARADISE+FINAL+FANTASY+ORIGIN"], ["Subnautica 2", "https://store.steampowered.com/search/?term=Subnautica+2"], ["SWORN", "https://store.steampowered.com/search/?term=SWORN"], ["Tabletop Simulator", "https://store.steampowered.com/search/?term=Tabletop+Simulator"], ["Terraria", "https://store.steampowered.com/search/?term=Terraria"], ["The Binding of Isaac: Rebirth", "https://store.steampowered.com/search/?term=The+Binding+of+Isaac%3A+Rebirth"], ["The Break-In", "https://store.steampowered.com/search/?term=The+Break-In"], ["the cabin game", "https://store.steampowered.com/search/?term=the+cabin+game"], ["The Devourer: Hunted Souls", "https://store.steampowered.com/search/?term=The+Devourer%3A+Hunted+Souls"], ["The Headliners", "https://store.steampowered.com/search/?term=The+Headliners"], ["The Jackbox Party Pack 10", "https://store.steampowered.com/search/?term=The+Jackbox+Party+Pack+10"], ["The Jackbox Party Pack 6", "https://store.steampowered.com/search/?term=The+Jackbox+Party+Pack+6"], ["The Mound: Omen of Cthulhu", "https://store.steampowered.com/search/?term=The+Mound%3A+Omen+of+Cthulhu"], ["The Other Side", "https://store.steampowered.com/search/?term=The+Other+Side"], ["The Outlast Trials", "https://store.steampowered.com/search/?term=The+Outlast+Trials"], ["The Spell Brigade", "https://store.steampowered.com/search/?term=The+Spell+Brigade"], ["Tinkerlands", "https://store.steampowered.com/search/?term=Tinkerlands"], ["TowerFall Ascension", "https://store.steampowered.com/search/?term=TowerFall+Ascension"], ["Trail & Error", "https://store.steampowered.com/search/?term=Trail+%26+Error"], ["Tribes of Midgard", "https://store.steampowered.com/search/?term=Tribes+of+Midgard"], ["Ultimate Chicken Horse", "https://store.steampowered.com/search/?term=Ultimate+Chicken+Horse"], ["Ultimate Sheep Raccoon", "https://store.steampowered.com/search/?term=Ultimate+Sheep+Raccoon"], ["Unrailed!", "https://store.steampowered.com/search/?term=Unrailed%21"], ["Valheim", "https://store.steampowered.com/search/?term=Valheim"], ["VHOLUME", "https://store.steampowered.com/search/?term=VHOLUME"], ["Warhammer: Vermintide 2", "https://store.steampowered.com/search/?term=Warhammer%3A+Vermintide+2"], ["WE ARE SO DEAD", "https://store.steampowered.com/search/?term=WE+ARE+SO+DEAD"], ["We Were Here Forever", "https://store.steampowered.com/search/?term=We+Were+Here+Forever"], ["We Were Here Together", "https://store.steampowered.com/search/?term=We+Were+Here+Together"], ["We Were Here Tomorrow", "https://store.steampowered.com/search/?term=We+Were+Here+Tomorrow"], ["WEBFISHING", "https://store.steampowered.com/search/?term=WEBFISHING"], ["WheelMates", "https://store.steampowered.com/search/?term=WheelMates"], ["Windrose", "https://store.steampowered.com/search/?term=Windrose"], ["Witch It", "https://store.steampowered.com/search/?term=Witch+It"], ["Wizard of Legend 2", "https://store.steampowered.com/search/?term=Wizard+of+Legend+2"], ["Wizard with a Gun", "https://store.steampowered.com/search/?term=Wizard+with+a+Gun"], ["Wobbly Life", "https://store.steampowered.com/search/?term=Wobbly+Life"], ["Worms W.M.D", "https://store.steampowered.com/search/?term=Worms+W.M.D"], ["Wrap House Simulator", "https://store.steampowered.com/search/?term=Wrap+House+Simulator"], ["Wrench", "https://store.steampowered.com/search/?term=Wrench"], ["YAPYAP", "https://store.steampowered.com/search/?term=YAPYAP"], ["Your Only Move Is HUSTLE", "https://store.steampowered.com/search/?term=Your+Only+Move+Is+HUSTLE"], ["ZeroSpace", "https://store.steampowered.com/search/?term=ZeroSpace"]];</script>
-    <script>
-        const SRC = "<!doctype html>\n" + document.documentElement.outerHTML;
-        const L = document.getElementById('list'), C = document.getElementById('c'), Q = document.getElementById('q');
-        const KEY = 'coop_removed_v1'; let R = [];
-        try { R = JSON.parse(localStorage.getItem(KEY) || '[]') } catch (e) { }
-        let last = [];
-        const save = () => { try { localStorage.setItem(KEY, JSON.stringify(R)) } catch (e) { } };
-        const kept = () => G.filter(([n]) => !R.includes(n));
-        function draw() {
-            const f = Q.value.toLowerCase(); L.innerHTML = ''; let k = 0;
-            kept().forEach(([n, u], i) => {
-                if (f && !n.toLowerCase().includes(f)) return; k++;
-                const li = document.createElement('li'); li.innerHTML = '<span class="n">' + (i + 1) + '</span>';
-                const a = document.createElement('a'); a.href = u; a.target = '_blank'; a.rel = 'noopener'; a.textContent = n; li.appendChild(a);
-                const x = document.createElement('button'); x.className = 'x'; x.title = 'Listeden kaldır'; x.textContent = '×';
-                x.onclick = () => { R.push(n); last.push(n); save(); draw() }; li.appendChild(x); L.appendChild(li)
-            });
-            C.textContent = k + ' oyun gösteriliyor · ' + R.length + ' kaldırıldı';
-            document.getElementById('undo').disabled = !last.length; document.getElementById('reset').disabled = !R.length
-        }
-        Q.oninput = draw;
-        document.getElementById('undo').onclick = () => { const n = last.pop(); R = R.filter(r => r !== n); save(); draw() };
-        document.getElementById('reset').onclick = () => { if (confirm('Kaldırılan ' + R.length + ' oyun geri gelsin mi?')) { R = []; last = []; save(); draw() } };
-        const M = document.getElementById('modal'), T = document.getElementById('mtext'), MS = document.getElementById('mstat');
-        function dl(name, text, type) {
-            try { const b = new Blob([text], { type }); const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.appendChild(a); a.click(); a.remove() } catch (e) { }
-            document.getElementById('mname').textContent = name; T.value = text; MS.textContent = ''; M.hidden = false; T.focus(); T.select(); T.scrollTop = 0
-        }
-        document.getElementById('mcopy').onclick = async () => {
-            T.select(); let ok = false;
-            try { await navigator.clipboard.writeText(T.value); ok = true } catch (e) { try { ok = document.execCommand('copy') } catch (e2) { } }
-            MS.textContent = ok ? 'Kopyalandı ✓' : 'Otomatik kopyalanamadı: metin seçili, ⌘C ile kopyala.'
-        };
-        document.getElementById('mclose').onclick = () => { M.hidden = true };
-        M.onclick = e => { if (e.target === M) M.hidden = true };
-        document.addEventListener('keydown', e => { if (e.key === 'Escape') M.hidden = true });
-        document.getElementById('csv').onclick = () => dl('coop-oyunlar.csv', '﻿#,Oyun,Steam\n' + kept().map(([n, u], i) => (i + 1) + ',"' + n.replace(/"/g, '""') + '",' + u).join('\n'), 'text/csv');
-        document.getElementById('md').onclick = () => dl('coop-oyunlar.md', '# Co-op Oyunlar\n\n' + kept().map(([n, u], i) => (i + 1) + '. [' + n + '](' + u + ')').join('\n'), 'text/markdown');
-        document.getElementById("html").onclick = () => dl("coop-oyunlar.html", SRC, "text/html");
-        draw();
-    </script>
-</body>
+      </div>
 
+      <div class="top-actions">
+        <button id="syncBtn" class="btn btn-primary" title="SteamRIP'ten +Co-op oyunları çek ve yenileri ekle">
+          ↻ SteamRIP Senkronize Et
+        </button>
+        <button id="randomBtn" class="btn" title="Filtrelenen oyunlardan rastgele 1 tane seç">
+          🎲 Rastgele Seç
+        </button>
+        <button id="addGameBtn" class="btn" title="Manuel oyun ekle ve IGDB'den görselini çek">
+          + Oyun Ekle
+        </button>
+        <button id="exportBtn" class="btn btn-ghost" title="Listeyi CSV, Markdown veya JSON indir">
+          ↓ Dışa Aktar
+        </button>
+        <button id="themeBtn" class="btn btn-ghost btn-icon" title="Tema değiştir (Koyu / Kağıt)">
+          ☀
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="controls">
+      <div class="tabs-row" id="statusTabs">
+        <button class="tab-btn active" data-tab="all">Tümü <span class="tab-count" id="cnt-all">0</span></button>
+        <button class="tab-btn" data-tab="backlog">Oynanmadı <span class="tab-count" id="cnt-backlog">0</span></button>
+        <button class="tab-btn" data-tab="played">✓ Oynandı <span class="tab-count" id="cnt-played">0</span></button>
+        <button class="tab-btn" data-tab="favorites">★ Favoriler <span class="tab-count" id="cnt-favorites">0</span></button>
+        <button class="tab-btn" data-tab="new" id="tabNewBtn" hidden>✦ Yeni Eklenenler <span class="tab-count" id="cnt-new">0</span></button>
+        <button class="tab-btn tab-discarded" data-tab="removed">🗑 Discarded <span class="tab-count" id="cnt-removed">0</span></button>
+      </div>
+
+      <div class="filter-row">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="searchInput" class="search-input" type="search" placeholder="Oyun adı veya tür ara..." autocomplete="off">
+        </div>
+
+        <select id="genreSelect" class="select-input" aria-label="Tür filtresi">
+          <option value="">Tüm Türler</option>
+        </select>
+
+        <select id="sortSelect" class="select-input" aria-label="Sıralama">
+          <option value="title-asc">A → Z</option>
+          <option value="title-desc">Z → A</option>
+          <option value="rating-desc">IGDB Puanı (Yüksek)</option>
+          <option value="year-desc">Çıkış Yılı (Yeni)</option>
+          <option value="recent">En Son Eklenen</option>
+        </select>
+
+        <div class="view-toggle" role="group" aria-label="Görünüm">
+          <button id="viewGridBtn" class="active" title="Kart görünümü">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+          </button>
+          <button id="viewListBtn" title="Kompakt liste görünümü">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="meta-bar">
+      <div id="resultSummary">Yükleniyor...</div>
+      <div class="meta-actions">
+        <button id="restoreAllBtn" class="btn btn-ghost" hidden>Hepsini Geri Getir</button>
+      </div>
+    </div>
+
+    <div id="discardedBanner" class="discarded-banner" hidden>
+      <div>
+        <strong>🗑 Discarded (Çıkarılanlar) Listesi:</strong> Buradaki oyunlar ana listeden çıkarıldı. SteamRIP senkronizasyonu çalıştırdığında bu oyunlar <strong>tekrar listeye eklenmez</strong>. İstersen tek tıkla geri alabilirsin.
+      </div>
+    </div>
+
+    <div id="gamesContainer" class="games-grid"></div>
+  </main>
+
+  <!-- Game Detail Modal -->
+  <div id="detailModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="detail-hero">
+        <img id="detailBackdrop" alt="" hidden>
+        <div class="detail-hero-grad"></div>
+        <button id="detailClose" class="btn detail-close">✕ Kapat</button>
+      </div>
+      <div class="detail-top">
+        <img id="detailPoster" class="detail-poster" alt="">
+        <div class="detail-meta">
+          <h2 id="detailTitle"></h2>
+          <div id="detailStats" class="detail-stats"></div>
+          <div id="detailGenres" class="card-genres" style="margin-top:8px"></div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <p id="detailSummary" style="margin:0;font-size:13.5px;line-height:1.6;color:var(--text-muted)"></p>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+          <button id="detailPlayedBtn" class="btn">✓ Oynandı</button>
+          <button id="detailFavBtn" class="btn">★ Favori</button>
+          <a id="detailSteamLink" class="btn" target="_blank" rel="noopener">Steam Mağazası ↗</a>
+          <a id="detailSteamripLink" class="btn" target="_blank" rel="noopener" hidden>SteamRIP Sayfası ↗</a>
+          <button id="detailRefreshIgdb" class="btn btn-ghost" title="IGDB'den kapak ve bilgileri yenile">↻ IGDB Yenile</button>
+          <button id="detailDiscardBtn" class="btn btn-danger-ghost" title="Ana listeden çıkarıp Discarded listesine taşı">🗑 Discarded'a Taşı</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SteamRIP 1-Click Sync Modal -->
+  <div id="syncModal" class="modal-backdrop" hidden>
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>↻ SteamRIP +Co-op Senkronizasyonu</h2>
+        <button id="syncClose" class="btn btn-ghost">✕ Kapat</button>
+      </div>
+      <div class="modal-body">
+        <div id="syncLiveStatus" class="sync-status">
+          SteamRIP bağlantısı kontrol ediliyor...
+        </div>
+
+        <div class="sync-card">
+          <h3>⚡ Yöntem 1: Tek Tık Tarayıcı Bookmarklet (Önerilen)</h3>
+          <p>
+            SteamRIP Cloudflare doğrulaması kullandığı için en hızlı yol: aşağıdaki turuncu butonu tarayıcının <strong>yer imleri çubuğuna sürükle</strong>. Sonra <a href="https://steamrip.com/games-list-page/" target="_blank" rel="noopener" style="color:var(--accent);text-decoration:underline">steamrip.com/games-list-page/</a> sayfasını açıp yer imine tıkla — tüm <code>+Co-op</code> oyunları linkleriyle beraber panoya kopyalanır, buraya yapıştırıp tek tıkla ekle!
+          </p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <a id="bookmarkletAnchor" class="bookmarklet-link" href="#">⚡ SteamRIP Co-op Çek</a>
+            <button id="copyBookmarkletBtn" class="btn btn-ghost">Kodu Kopyala</button>
+          </div>
+        </div>
+
+        <div class="sync-card">
+          <h3>📄 Yöntem 2: Kaydedilen HTML Dosyası veya Yapıştır</h3>
+          <p>Tarayıcıdan <code>⌘S</code> ile kaydettiğin SteamRIP HTML dosyasını bırak veya Bookmarklet'ten kopyalanan veriyi aşağıya yapıştır:</p>
+          <div id="syncDropzone" class="dropzone">
+            HTML dosyasını buraya sürükle veya tıklayıp seç
+            <input id="syncFileInput" type="file" accept=".html,.htm,.txt,.json" hidden>
+          </div>
+          <textarea id="syncPasteArea" class="notes-area" placeholder="Bookmarklet JSON çıktısını veya SteamRIP HTML kaynağını buraya yapıştır..."></textarea>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+            <span id="syncPreviewText" style="font-size:12.5px;color:var(--text-muted)"></span>
+            <button id="syncRunImportBtn" class="btn btn-primary" disabled>Yeni Oyunları Ekle & IGDB Çek</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Add Manual Game Modal -->
+  <div id="addModal" class="modal-backdrop" hidden>
+    <div class="modal-box" style="width:min(480px,100%)">
+      <div class="modal-header">
+        <h2>+ Yeni Co-op Oyun Ekle</h2>
+        <button id="addClose" class="btn btn-ghost">✕ Kapat</button>
+      </div>
+      <div class="modal-body">
+        <div>
+          <label for="addTitleInput" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px">Oyun Adı *</label>
+          <input id="addTitleInput" class="search-input" style="padding-left:13px" placeholder="Örn: Split Fiction">
+        </div>
+        <div>
+          <label for="addSteamripInput" style="display:block;font-size:12.5px;font-weight:600;margin-bottom:6px">SteamRIP Linki (Opsiyonel)</label>
+          <input id="addSteamripInput" class="search-input" style="padding-left:13px" placeholder="https://steamrip.com/...">
+        </div>
+        <div id="addStatusMsg" style="font-size:12.5px;color:var(--text-muted)"></div>
+        <div style="display:flex;justify-content:flex-end;gap:8px">
+          <button id="addCancelBtn" class="btn btn-ghost">İptal</button>
+          <button id="addConfirmBtn" class="btn btn-primary">IGDB'den Çek & Kaydet</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModal" class="modal-backdrop" hidden>
+    <div class="modal-box" style="width:min(520px,100%)">
+      <div class="modal-header">
+        <h2>↓ Listeyi Dışa Aktar</h2>
+        <button id="exportClose" class="btn btn-ghost">✕ Kapat</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin:0;font-size:13px;color:var(--text-muted)">Şu anki aktif (kaldırılmamış) co-op oyun listeni istediğin formatta indir:</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <button id="dlCsvBtn" class="btn btn-primary">CSV İndir</button>
+          <button id="dlMdBtn" class="btn">Markdown İndir</button>
+          <button id="dlJsonBtn" class="btn">JSON İndir</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" hidden>
+    <span id="toastText"></span>
+    <button id="toastUndo" class="btn btn-primary" style="padding:5px 10px;font-size:12px" hidden>Geri Al</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
 </html>
