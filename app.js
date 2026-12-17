@@ -14,7 +14,8 @@
 
   const state = {
     games: [],
-    tab: "all",
+    tab: "explore",
+    onlyFavorites: false,
     search: "",
     genre: "",
     sort: "title-asc",
@@ -297,11 +298,10 @@
         if (!g.is_removed) return false;
       } else {
         if (g.is_removed) return false;
-        if (state.tab === "backlog" && g.status === "played") return false;
+        if (state.tab === "explore" && g.status === "played") return false;
         if (state.tab === "played" && g.status !== "played") return false;
-        if (state.tab === "favorites" && !g.is_favorite) return false;
-        if (state.tab === "new" && !g.is_new) return false;
       }
+      if (state.onlyFavorites && !g.is_favorite) return false;
       if (state.genre && !(g.genres || []).includes(state.genre)) return false;
       if (q) {
         const hay = `${g.title} ${(g.genres || []).join(" ")}`.toLowerCase();
@@ -330,16 +330,19 @@
   function updateCounters() {
     const active = state.games.filter((g) => !g.is_removed);
     const removed = state.games.filter((g) => g.is_removed);
-    const newCount = active.filter((g) => g.is_new).length;
+    const exploreCount = active.filter((g) => g.status !== "played").length;
+    const playedCount = active.filter((g) => g.status === "played").length;
 
     $("headerTotal").textContent = `${active.length} Oyun`;
-    $("cnt-all").textContent = active.length;
-    $("cnt-backlog").textContent = active.filter((g) => g.status !== "played").length;
-    $("cnt-played").textContent = active.filter((g) => g.status === "played").length;
-    $("cnt-favorites").textContent = active.filter((g) => g.is_favorite).length;
-    $("cnt-new").textContent = newCount;
-    $("tabNewBtn").hidden = newCount === 0;
+    $("cnt-explore").textContent = exploreCount;
+    $("cnt-played").textContent = playedCount;
     $("cnt-removed").textContent = removed.length;
+
+    // Sync mobile bottom navbar badges
+    $("mcnt-explore").textContent = exploreCount;
+    $("mcnt-played").textContent = playedCount;
+    $("mcnt-removed").textContent = removed.length;
+
     $("restoreAllBtn").hidden = !(state.tab === "removed" && removed.length > 0);
     $("discardedBanner").hidden = state.tab !== "removed";
   }
@@ -1031,14 +1034,25 @@
       showToast("Bookmarklet kodu kopyalandı!");
     });
 
-    // Tabs
+    // Tabs (desktop top row + mobile bottom navbar synced)
+    const setActiveTab = (tab, scrollTop = false) => {
+      state.tab = tab;
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      document.querySelectorAll(".mnav-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tab));
+      render();
+      if (scrollTop) window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
     $("statusTabs").addEventListener("click", (e) => {
       const btn = e.target.closest(".tab-btn");
       if (!btn) return;
-      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-      btn.classList.add("active");
-      state.tab = btn.dataset.tab;
-      render();
+      setActiveTab(btn.dataset.tab, false);
+    });
+
+    $("mobileNav").addEventListener("click", (e) => {
+      const btn = e.target.closest(".mnav-btn");
+      if (!btn) return;
+      setActiveTab(btn.dataset.tab, true);
     });
 
     // Search & Filters
@@ -1048,6 +1062,11 @@
     });
     $("genreSelect").addEventListener("change", (e) => {
       state.genre = e.target.value;
+      render();
+    });
+    $("favFilterBtn").addEventListener("click", () => {
+      state.onlyFavorites = !state.onlyFavorites;
+      $("favFilterBtn").classList.toggle("fav-filter-active", state.onlyFavorites);
       render();
     });
     $("sortSelect").addEventListener("change", (e) => {

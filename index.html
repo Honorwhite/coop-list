@@ -25,16 +25,16 @@
 
       <div class="top-actions">
         <button id="syncBtn" class="btn btn-primary" title="SteamRIP'ten +Co-op oyunları çek ve yenileri ekle">
-          ↻ SteamRIP Senkronize Et
+          <span>↻</span><span class="btn-label"> SteamRIP Senkronize Et</span>
         </button>
         <button id="randomBtn" class="btn" title="Filtrelenen oyunlardan rastgele 1 tane seç">
-          🎲 Rastgele Seç
+          <span>🎲</span><span class="btn-label"> Rastgele Seç</span>
         </button>
         <button id="addGameBtn" class="btn" title="Manuel oyun ekle ve IGDB'den görselini çek">
-          + Oyun Ekle
+          <span>+</span><span class="btn-label"> Oyun Ekle</span>
         </button>
         <button id="exportBtn" class="btn btn-ghost" title="Listeyi CSV, Markdown veya JSON indir">
-          ↓ Dışa Aktar
+          <span>↓</span><span class="btn-label"> Dışa Aktar</span>
         </button>
         <button id="themeBtn" class="btn btn-ghost btn-icon" title="Tema değiştir (Koyu / Kağıt)">
           ☀
@@ -46,11 +46,8 @@
   <main class="container">
     <section class="controls">
       <div class="tabs-row" id="statusTabs">
-        <button class="tab-btn active" data-tab="all">Tümü <span class="tab-count" id="cnt-all">0</span></button>
-        <button class="tab-btn" data-tab="backlog">Oynanmadı <span class="tab-count" id="cnt-backlog">0</span></button>
+        <button class="tab-btn active" data-tab="explore">Explore <span class="tab-count" id="cnt-explore">0</span></button>
         <button class="tab-btn" data-tab="played">✓ Oynandı <span class="tab-count" id="cnt-played">0</span></button>
-        <button class="tab-btn" data-tab="favorites">★ Favoriler <span class="tab-count" id="cnt-favorites">0</span></button>
-        <button class="tab-btn" data-tab="new" id="tabNewBtn" hidden>✦ Yeni Eklenenler <span class="tab-count" id="cnt-new">0</span></button>
         <button class="tab-btn tab-discarded" data-tab="removed">🗑 Discarded <span class="tab-count" id="cnt-removed">0</span></button>
       </div>
 
@@ -59,6 +56,8 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
           <input id="searchInput" class="search-input" type="search" placeholder="Oyun adı veya tür ara..." autocomplete="off">
         </div>
+
+        <button id="favFilterBtn" class="btn btn-ghost fav-filter-btn" title="Sadece favorileri göster"><span>★</span><span class="btn-label"> Favoriler</span></button>
 
         <select id="genreSelect" class="select-input" aria-label="Tür filtresi">
           <option value="">Tüm Türler</option>
@@ -243,6 +242,25 @@
       </div>
     </div>
   </div>
+
+  <!-- Mobile Bottom Navbar -->
+  <nav id="mobileNav" class="mobile-nav" aria-label="Alt menü">
+    <button type="button" class="mnav-btn active" data-tab="explore">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+      <span>Explore</span>
+      <em class="mnav-badge" id="mcnt-explore">0</em>
+    </button>
+    <button type="button" class="mnav-btn" data-tab="played">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+      <span>Oynandı</span>
+      <em class="mnav-badge" id="mcnt-played">0</em>
+    </button>
+    <button type="button" class="mnav-btn mnav-discarded" data-tab="removed">
+      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+      <span>Discarded</span>
+      <em class="mnav-badge" id="mcnt-removed">0</em>
+    </button>
+  </nav>
 
   <!-- Toast -->
   <div id="toast" class="toast" hidden>
