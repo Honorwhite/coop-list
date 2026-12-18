@@ -192,22 +192,8 @@
     }
   }
 
-  // IGDB helper (tries local dev-server.py first, then Supabase Edge Function)
+  // IGDB helper (uses live Supabase Edge Function — works everywhere: Live Server, Vercel, GitHub Pages, mobile)
   async function igdbQuery(endpoint, query) {
-    const payload = JSON.stringify({ endpoint, query });
-    // Try local proxy if running on localhost/127.0.0.1
-    if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
-      try {
-        const res = await fetch("/api/igdb", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: payload,
-        });
-        if (res.ok) return res.json();
-      } catch {
-        // fallback to Edge Function
-      }
-    }
     const res = await fetch(EDGE_IGDB_URL, {
       method: "POST",
       headers: {
@@ -215,7 +201,7 @@
         apikey: SUPABASE_KEY,
         Authorization: `Bearer ${SUPABASE_KEY}`,
       },
-      body: payload,
+      body: JSON.stringify({ endpoint, query }),
     });
     if (!res.ok) {
       throw new Error(`IGDB proxy HTTP ${res.status}`);
@@ -1013,32 +999,13 @@
     return `javascript:(${fn.toString()})()`;
   }
 
-  async function openSyncModal() {
+  function openSyncModal() {
     $("syncModal").hidden = false;
     const statusEl = $("syncLiveStatus");
-    statusEl.className = "sync-status";
-    statusEl.textContent = "SteamRIP bağlantısı deneniyor...";
-
-    if (location.hostname === "127.0.0.1" || location.hostname === "localhost") {
-      try {
-        const res = await fetch("/api/sync-steamrip", { method: "POST" });
-        const data = await res.json();
-        if (!data.blocked && Array.isArray(data.entries) && data.entries.length > 0) {
-          statusEl.className = "sync-status ok";
-          statusEl.textContent = `✓ SteamRIP'ten canlı olarak ${data.entries.length} adet +Co-op oyun çekildi! Aşağıdaki butondan Supabase'e aktarabilirsin.`;
-          $("syncPasteArea").value = JSON.stringify(data.entries);
-          previewParsedSync($("syncPasteArea").value);
-          return;
-        }
-      } catch {
-        // fall through
-      }
-    }
-
     statusEl.className = "sync-status warn";
     statusEl.innerHTML =
-      `<strong>Cloudflare koruması aktif:</strong> SteamRIP otomatik sunucu isteklerini engelliyor. ` +
-      `Aşağıdaki <strong>Tek Tık Bookmarklet</strong> ile tarayıcından 2 saniyede tüm <code>+Co-op</code> oyunları linkleriyle çekebilirsin.`;
+      `<strong>Hızlı Senkronizasyon:</strong> SteamRIP Cloudflare koruması kullandığı için aşağıdaki ` +
+      `<strong>Tek Tık Bookmarklet</strong> ile tarayıcından 2 saniyede tüm <code>+Co-op</code> oyunları linkleriyle çekip buraya yapıştırabilirsin (Discarded oyunlar tekrar eklenmez).`;
   }
 
   // Export helpers
